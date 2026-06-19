@@ -1,0 +1,88 @@
+import javax.swing.*;
+import java.awt.*;
+import java.io.*;
+import java.net.*;
+interface Downloader {
+    void download(String url, String savePath, ProgressListener listener);
+}
+interface ProgressListener {
+    void onProgressUpdate(int percent);
+}
+class FileDownloader implements Downloader {
+    @Override
+    public void download(String urlStr, String savePath, ProgressListener listener) {
+        new Thread(() -> {
+            try {
+                URL url = new URL(urlStr);
+                URLConnection conn = url.openConnection();
+                int fileSize = conn.getContentLength();
+                InputStream in = conn.getInputStream();
+                FileOutputStream out = new FileOutputStream(savePath);
+                byte[] buffer = new byte[1024];
+                int bytesRead;
+                int totalRead = 0;
+                while ((bytesRead = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, bytesRead);
+                    totalRead += bytesRead;
+                    if (fileSize > 0) {
+                        int progress = (int) ((totalRead * 100.0) / fileSize);
+                        listener.onProgressUpdate(progress);
+                    }
+                }
+                out.close();
+                in.close();
+                JOptionPane.showMessageDialog(null, "Download Completed!");
+                Desktop.getDesktop().open(new File(savePath));
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
+            }
+        }).start();
+    }
+}
+public class DownloadManagerApp {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Smart Download Manager");
+        frame.setSize(500, 300);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLayout(new FlowLayout());
+        JLabel label = new JLabel("Enter URL:");
+        JTextField urlField = new JTextField(35);
+        JButton actionBtn = new JButton("Download & Open");
+        JProgressBar progressBar = new JProgressBar(0, 100);
+        progressBar.setPreferredSize(new Dimension(400, 25));
+        progressBar.setStringPainted(true);
+        frame.add(label);
+        frame.add(urlField);
+        frame.add(actionBtn);
+        frame.add(progressBar);
+        Downloader downloader = new FileDownloader();
+        actionBtn.addActionListener(e -> {
+            String url = urlField.getText();
+            if (url.isEmpty()) {
+                JOptionPane.showMessageDialog(frame, "Please enter URL");
+                return;
+            }
+            try {
+                String fileName = url.substring(url.lastIndexOf("/") + 1);
+                if (fileName.isEmpty() || !fileName.contains(".")) {
+                    fileName = "downloaded_file.html"; // default
+                }
+                JFileChooser fileChooser = new JFileChooser();
+                fileChooser.setSelectedFile(new File(fileName));
+                int option = fileChooser.showSaveDialog(frame);
+                if (option == JFileChooser.APPROVE_OPTION) {
+                    File file = fileChooser.getSelectedFile();
+                    String savePath = file.getAbsolutePath();
+                    downloader.download(url, savePath, percent -> {
+                        SwingUtilities.invokeLater(() -> {
+                            progressBar.setValue(percent);
+                        });
+                    });
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(frame, "Error: " + ex.getMessage());
+            }
+        });
+        frame.setVisible(true);
+    }
+}
