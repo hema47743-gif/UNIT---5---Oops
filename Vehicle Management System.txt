@@ -1,0 +1,67 @@
+import java.util.*; 
+class Engine { 
+    private String type; 
+    public Engine(String type) { 
+        this.type = type; 
+    } 
+    public void showEngine() { 
+        System.out.println("Engine Type: " + type); 
+    } 
+} 
+class Vehicle { 
+    protected String brand; 
+    public Vehicle(String brand) { 
+        this.brand = brand; 
+    } 
+    public void start() { 
+
+ 
+        System.out.println("Vehicle is starting..."); 
+    } 
+    public void display() { 
+        System.out.println("Brand: " + brand); 
+    } 
+} 
+class Car extends Vehicle { 
+    private Engine engine;  
+    public Car(String brand, Engine engine) { 
+        super(brand); 
+        this.engine = engine; 
+    } 
+    @Override 
+    public void start() { 
+        System.out.println("Car starts with key ignition."); 
+    } 
+    public void showDetails() { 
+        display(); 
+        engine.showEngine(); 
+    } 
+} 
+class Bike extends Vehicle { 
+    private Engine engine;  
+    public Bike(String brand, Engine engine) { 
+        super(brand); 
+        this.engine = engine; 
+    } 
+    @Override 
+ 
+    public void start() { 
+        System.out.println("Bike starts with kick or self-start."); 
+    } 
+    public void showDetails() { 
+        display(); 
+        engine.showEngine(); 
+    } 
+} 
+public class VehicleApp { 
+    public static void main(String[] args) { 
+        Vehicle v1 = new Car("Hyundai", new Engine("Petrol")); 
+        Vehicle v2 = new Bike("Yamaha", new Engine("Electric")); 
+        System.out.println("Car Details:"); 
+        v1.start(); 
+        ((Car) v1).showDetails(); 
+        System.out.println("\nBike Details:"); 
+        v2.start(); 
+        ((Bike) v2).showDetails(); 
+    } 
+}
